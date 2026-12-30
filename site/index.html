@@ -37,12 +37,13 @@
   @media (min-width: 50rem) and (min-aspect-ratio: 11/10) { #hint { left: 19.5rem; right: 19.5rem; } }
   .chip { padding: 0.375rem 0.75rem; border: 0; border-radius: 999px; background: #ffffff1c; color: #b9aec6;
           font: 0.8125rem system-ui, sans-serif; }
-  #size-control { position: fixed; left: 50%; bottom: 3rem; transform: translateX(-50%); width: min(17rem, calc(100% - 2rem));
-                  display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; align-items: center;
-                  padding: 0.5rem 0.875rem; background: #2a1420d9; pointer-events: auto; }
-  #size-control label { color: #e6dcea; font: 0.75rem system-ui, sans-serif; }
+  #size-control { position: fixed; left: 0.75rem; top: 50%; bottom: auto; transform: translateY(-50%); width: auto;
+                  display: grid; grid-template-columns: auto; grid-template-rows: auto auto auto; gap: 0.45rem;
+                  justify-items: center; padding: 0.75rem 0.55rem; background: #2a1420d9; pointer-events: auto; }
+  #size-control label { color: #e6dcea; font: 0.75rem system-ui, sans-serif; writing-mode: vertical-rl; }
   #size-control output { color: #b9aec6; font: 0.75rem system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-  #body-size { grid-column: 1 / -1; width: 100%; accent-color: #e58aa0; cursor: pointer; }
+  #body-size { grid-column: auto; width: 1.25rem; height: min(14rem, 42vh); writing-mode: vertical-lr; direction: rtl;
+               accent-color: #e58aa0; cursor: pointer; }
   #name { position: fixed; top: 0.75rem; left: 0.75rem; pointer-events: none; }
   #views { position: fixed; top: 3.125rem; left: 0.75rem; display: flex; gap: 0.5rem; }
   #views :disabled { visibility: hidden; }
@@ -98,7 +99,7 @@
   #bubble .flag { display: inline-block; width: 1rem; height: 1rem; margin: 0; vertical-align: -0.2em; }
   #corner { position: fixed; top: 0.75rem; right: 0.75rem; display: flex; gap: 0.5rem; }
   #fps { pointer-events: none; font-variant-numeric: tabular-nums; }
-  #links { position: fixed; left: 0.75rem; bottom: 0.75rem; display: flex; gap: 0.5rem; }
+  #links { display: none; }
   #github, #coffee { display: grid; place-items: center; width: 1.875rem; padding: 0; }
   #follow { display: flex; align-items: center; gap: 0.375rem; text-decoration: none; white-space: nowrap; }
   #github img, #follow svg, #coffee svg { width: 1rem; height: 1rem; opacity: 0.8; }
@@ -289,6 +290,6 @@ the page resets both counters.</p>
 </script>
 <!-- On its own and first: main.js waits for three.js, and the words should not. -->
 <script type="module" src="js/words.js?v=2"></script>
-<script type="module" src="js/main.js?v=4"></script>
+<script type="module" src="js/main.js?v=5"></script>
 </body>
 </html>
