@@ -29,7 +29,26 @@ const sizeValue = document.getElementById("size-value");
 function applyNude() {
   if (!active) return;
   active.traverse((ob) => {
-    if (ob.isMesh && CLOTHING.includes(ob.name)) ob.visible = !nude;
+    if (!ob.isMesh) return;
+    if (CLOTHING.includes(ob.name)) {
+      // Fully remove the bikini: no draw, no shadow silhouette of the cups/ties.
+      ob.visible = !nude;
+      ob.castShadow = !nude;
+      return;
+    }
+    // Body has a baked "contact shade" where the bikini sat (triangular dark marks).
+    // Turning off vertex colors clears that so the skin looks continuous.
+    if (ob.name === "body" && ob.material) {
+      if (nude) {
+        if (ob.userData._hadVertexColors === undefined) {
+          ob.userData._hadVertexColors = Boolean(ob.material.vertexColors);
+        }
+        ob.material.vertexColors = false;
+      } else if (ob.userData._hadVertexColors !== undefined) {
+        ob.material.vertexColors = ob.userData._hadVertexColors;
+      }
+      ob.material.needsUpdate = true;
+    }
   });
   // Fur, bell and other festive ornaments sit on the clothing; hide them when nude.
   if (ornaments.parent) ornaments.visible = !nude && document.body.classList.contains("filtered") === false;
