@@ -11,7 +11,6 @@ import { cheer } from "./race.js";
 import { arrive, shimmy } from "./shimmy.js";
 import { OFF, camera, easeZoom, frameModel, renderer, scene } from "./stage.js";
 import { dress, ornaments, swingBell } from "./christmas.js";
-import { fall, shakeSnow, startSnow } from "./snow.js";
 import { playBoink, ringBell } from "./sound.js";
 
 // The loading bar fills to LOADED_SHARE while the file arrives and completes when the figure is on show.
@@ -61,7 +60,6 @@ async function show(next) {
     fitCloth(active, figure);
     if (OUTFIT.festive) {
       dress(active, figure);
-      if (!OFF.has("snow")) startSnow(active, ornaments, figure.snow);
       if (!ornaments.parent) scene.add(ornaments);
     }
     modes?.enableLooks(active, figure);
@@ -117,7 +115,6 @@ onBoink((hard, speed) => {
 onJiggle(() => {
   addJiggle();
   cheer();
-  shakeSnow();
 });
 
 let last = performance.now();
@@ -133,7 +130,6 @@ renderer.setAnimationLoop((now) => {
     active.updateMatrixWorld(true);
     const strike = swingBell(dt);
     if (strike) ringBell(strike);
-    fall(dt);
   }
   modes?.updateLook(elapsed);
   renderer.render(scene, camera);
