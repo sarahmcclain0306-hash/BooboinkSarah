@@ -96,7 +96,9 @@ function show(mode) {
   } else if (mode === MODE.METAL || mode === MODE.BUBBLE || mode === MODE.JELLY) {
     uniforms.uMap.value = studioLights ??= studioMap();
   }
-  ornaments.visible = studio;
+  // Do not show festive ornaments while the bikini is hidden (nude mode).
+  const nude = document.getElementById("suit")?.getAttribute("aria-pressed") === "true";
+  ornaments.visible = studio && !nude;
   if (studio) {
     restoreStudio();
     if (ornaments.parent) swingBell(0);
