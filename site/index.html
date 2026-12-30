@@ -37,6 +37,12 @@
   @media (min-width: 50rem) and (min-aspect-ratio: 11/10) { #hint { left: 19.5rem; right: 19.5rem; } }
   .chip { padding: 0.375rem 0.75rem; border: 0; border-radius: 999px; background: #ffffff1c; color: #b9aec6;
           font: 0.8125rem system-ui, sans-serif; }
+  #size-control { position: fixed; left: 50%; bottom: 3rem; transform: translateX(-50%); width: min(17rem, calc(100% - 2rem));
+                  display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; align-items: center;
+                  padding: 0.5rem 0.875rem; background: #2a1420d9; pointer-events: auto; }
+  #size-control label { color: #e6dcea; font: 0.75rem system-ui, sans-serif; }
+  #size-control output { color: #b9aec6; font: 0.75rem system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  #body-size { grid-column: 1 / -1; width: 100%; accent-color: #e58aa0; cursor: pointer; }
   #name { position: fixed; top: 0.75rem; left: 0.75rem; pointer-events: none; }
   #views { position: fixed; top: 3.125rem; left: 0.75rem; display: flex; gap: 0.5rem; }
   #views :disabled { visibility: hidden; }
@@ -163,7 +169,7 @@
                  "./vendor/three/examples/jsm/utils/BufferGeometryUtils.js?v=c25b7930",
                "./js/totals.js": "./js/totals.js?v=2", "./js/hud.js": "./js/hud.js?v=2",
                "./js/input.js": "./js/input.js?v=2", "./js/look.js": "./js/look.js?v=2",
-               "./js/physics.js": "./js/physics.js?v=2", "./js/stage.js": "./js/stage.js?v=2",
+               "./js/physics.js": "./js/physics.js?v=3", "./js/stage.js": "./js/stage.js?v=2",
                "./js/words.js": "./js/words.js?v=2" } }
 </script>
 </head>
@@ -177,6 +183,10 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
        stroke-linejoin="round" aria-hidden="true"><path/></svg><span></span>
 </button>
+</div>
+<div id="size-control" class="chip">
+  <label id="size-label" for="body-size">Breast size</label><output id="size-value" for="body-size">100%</output>
+  <input id="body-size" type="range" min="75" max="150" step="1" value="100" aria-label="Breast size">
 </div>
 <div id="update" data-word="update" hidden>Christmas Update!</div>
 <button id="boinks" class="tag" hidden><b></b>boinks</button>
@@ -279,6 +289,6 @@ the page resets both counters.</p>
 </script>
 <!-- On its own and first: main.js waits for three.js, and the words should not. -->
 <script type="module" src="js/words.js?v=2"></script>
-<script type="module" src="js/main.js?v=2"></script>
+<script type="module" src="js/main.js?v=3"></script>
 </body>
 </html>
