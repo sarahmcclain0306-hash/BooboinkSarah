@@ -1,4 +1,5 @@
 // Entry: loads a figure, dresses it, turns from one figure to the next, and runs the frame loop.
+import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { advanceCloth, fitCloth } from "./cloth.js";
 import { addBoink, addButton, addJiggle } from "./totals.js";
@@ -20,11 +21,57 @@ const turn = document.getElementById("turn"), models = new Map();
 const after = (one) => ORDER[(ORDER.indexOf(one) + 1) % ORDER.length];
 // Clothing mesh names from the Blender build (model/build.py).
 const CLOTHING = ["cup_left", "cup_right", "ties", "bands", "bottoms"];
+// Nipple / areola sizes in metres (breast radius is ~0.078).
+const AREOLA_R = 0.013, NIPPLE_R = 0.0036, NIPPLE_H = 0.0042;
+// Along the tip bone local +Y (bone axis), sit near the outer surface.
+const NIPPLE_ALONG = 0.038;
+const AREOLA_COLOR = 0x8f4e4a, NIPPLE_COLOR = 0x7a3d3c;
 let modes, active, figure, nude = false;
 const figureSizes = { front: 1, rear: 1 };
 const sizeControl = document.getElementById("body-size");
 const sizeLabel = document.getElementById("size-label");
 const sizeValue = document.getElementById("size-value");
+
+function makeNipple() {
+  const group = new THREE.Group();
+  group.name = "nipple";
+  const areolaMat = new THREE.MeshPhysicalMaterial({
+    color: AREOLA_COLOR, roughness: 0.72, sheen: 0.35, sheenColor: 0xffb0a0, sheenRoughness: 0.7,
+  });
+  const budMat = new THREE.MeshPhysicalMaterial({
+    color: NIPPLE_COLOR, roughness: 0.55, sheen: 0.4, sheenColor: 0xffa090, sheenRoughness: 0.55,
+  });
+  // Soft disk for the areola, slightly proud of the surface.
+  const areola = new THREE.Mesh(new THREE.CircleGeometry(AREOLA_R, 28), areolaMat);
+  areola.name = "areola";
+  areola.castShadow = areola.receiveShadow = true;
+  // Sphere-ish bud, elongated a little along the outward axis.
+  const bud = new THREE.Mesh(new THREE.SphereGeometry(NIPPLE_R, 16, 12), budMat);
+  bud.name = "bud";
+  bud.scale.set(1, 1, NIPPLE_H / NIPPLE_R);
+  bud.position.z = NIPPLE_H * 0.35;
+  bud.castShadow = true;
+  // CircleGeometry faces +Z; breast tip bone runs roughly along +Y in the GLB, so aim outward.
+  group.rotation.x = -Math.PI / 2;
+  group.add(areola, bud);
+  return group;
+}
+
+function ensureNipples(model, fig) {
+  // Only the front (breast) figure has tip_L / tip_R; rear is hips.
+  const tips = fig?.rig?.tips;
+  if (!tips?.length) return;
+  for (const tipName of tips) {
+    const tip = model.getObjectByName(tipName);
+    if (!tip) continue;
+    let nipple = tip.getObjectByName("nipple");
+    if (!nipple) {
+      nipple = makeNipple();
+      nipple.position.set(0, NIPPLE_ALONG, 0);
+      tip.add(nipple);
+    }
+  }
+}
 
 function applyNude() {
   if (!active) return;
@@ -52,6 +99,16 @@ function applyNude() {
   });
   // Fur, bell and other festive ornaments sit on the clothing; hide them when nude.
   if (ornaments.parent) ornaments.visible = !nude && document.body.classList.contains("filtered") === false;
+  // Nipples: create on breast tip bones and show only while nude.
+  if (figure) ensureNipples(active, figure);
+  active.traverse((ob) => {
+    if (ob.name === "nipple") {
+      ob.visible = nude;
+      const sizeKey = figure?.query === "booty" ? "rear" : "front";
+      const s = figureSizes[sizeKey] ?? 1;
+      ob.scale.setScalar(s);
+    }
+  });
 }
 
 async function load(next) {
@@ -113,6 +170,10 @@ sizeControl?.addEventListener("input", () => {
   figureSizes[sizeKey] = Number(sizeControl.value) / 100;
   if (sizeValue) sizeValue.textContent = `${sizeControl.value}%`;
   setBodyScale(figureSizes[sizeKey]);
+  // Keep nipples scaled with the body slider.
+  active?.traverse((ob) => {
+    if (ob.name === "nipple") ob.scale.setScalar(figureSizes[sizeKey]);
+  });
 });
 
 const suit = document.getElementById("suit");
