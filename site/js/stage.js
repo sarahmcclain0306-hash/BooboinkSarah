@@ -133,7 +133,7 @@ export function frameModel(frame) {
 }
 
 export function zoomBy(factor) {
-  zoomGoal = THREE.MathUtils.clamp(zoomGoal * factor, 1, ZOOM_MAX);
+  zoomGoal = THREE.MathUtils.clamp(zoomGoal * factor, 0.4, ZOOM_MAX);
 }
 
 export function easeZoom(dt) {
