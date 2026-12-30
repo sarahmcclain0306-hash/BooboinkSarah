@@ -6,7 +6,7 @@ import { FIGURES, OUTFIT } from "./figures.js";
 import { countFrame, loadFailed, showLoading } from "./hud.js";
 import { dragging, resetGrip } from "./input.js";
 import { materialFor } from "./look.js";
-import { advance, attach, onBoink, onJiggle } from "./physics.js";
+import { advance, attach, onBoink, onJiggle, setBodyScale } from "./physics.js";
 import { cheer } from "./race.js";
 import { arrive, shimmy } from "./shimmy.js";
 import { OFF, camera, easeZoom, frameModel, renderer, scene } from "./stage.js";
@@ -20,6 +20,10 @@ const ORDER = Object.values(FIGURES);
 const turn = document.getElementById("turn"), models = new Map();
 const after = (one) => ORDER[(ORDER.indexOf(one) + 1) % ORDER.length];
 let modes, active, figure, skinSuit = false;
+const figureSizes = { front: 1, rear: 1 };
+const sizeControl = document.getElementById("body-size");
+const sizeLabel = document.getElementById("size-label");
+const sizeValue = document.getElementById("size-value");
 
 async function load(next) {
   if (models.has(next)) return models.get(next);
@@ -49,6 +53,11 @@ async function show(next) {
     frameModel(figure.frame);
     resetGrip(figure.grip);
     attach(active, figure.rig);
+    const sizeKey = figure.query === "booty" ? "rear" : "front";
+    sizeLabel.textContent = sizeKey === "rear" ? "Butt size" : "Breast size";
+    sizeControl.value = String(Math.round(figureSizes[sizeKey] * 100));
+    sizeValue.textContent = `${sizeControl.value}%`;
+    setBodyScale(figureSizes[sizeKey]);
     fitCloth(active, figure);
     if (OUTFIT.festive) {
       dress(active, figure);
@@ -68,6 +77,14 @@ async function show(next) {
   }
   turn.disabled = !active;
 }
+
+sizeControl.addEventListener("input", () => {
+  if (!figure) return;
+  const sizeKey = figure.query === "booty" ? "rear" : "front";
+  figureSizes[sizeKey] = Number(sizeControl.value) / 100;
+  sizeValue.textContent = `${sizeControl.value}%`;
+  setBodyScale(figureSizes[sizeKey]);
+});
 
 const suit = document.getElementById("suit");
 suit.addEventListener("click", () => {
