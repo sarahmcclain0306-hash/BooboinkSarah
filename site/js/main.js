@@ -54,9 +54,9 @@ async function show(next) {
     resetGrip(figure.grip);
     attach(active, figure.rig);
     const sizeKey = figure.query === "booty" ? "rear" : "front";
-    sizeLabel.textContent = sizeKey === "rear" ? "Butt size" : "Breast size";
-    sizeControl.value = String(Math.round(figureSizes[sizeKey] * 100));
-    sizeValue.textContent = `${sizeControl.value}%`;
+    if (sizeLabel) sizeLabel.textContent = sizeKey === "rear" ? "Butt size" : "Breast size";
+    if (sizeControl) sizeControl.value = String(Math.round(figureSizes[sizeKey] * 100));
+    if (sizeValue) sizeValue.textContent = `${sizeControl?.value ?? Math.round(figureSizes[sizeKey] * 100)}%`;
     setBodyScale(figureSizes[sizeKey]);
     fitCloth(active, figure);
     if (OUTFIT.festive) {
@@ -78,11 +78,11 @@ async function show(next) {
   turn.disabled = !active;
 }
 
-sizeControl.addEventListener("input", () => {
+sizeControl?.addEventListener("input", () => {
   if (!figure) return;
   const sizeKey = figure.query === "booty" ? "rear" : "front";
   figureSizes[sizeKey] = Number(sizeControl.value) / 100;
-  sizeValue.textContent = `${sizeControl.value}%`;
+  if (sizeValue) sizeValue.textContent = `${sizeControl.value}%`;
   setBodyScale(figureSizes[sizeKey]);
 });
 
