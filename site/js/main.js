@@ -18,11 +18,22 @@ const MAX_FRAME_S = 0.05, HAPTIC_MS = 12, LOADED_SHARE = 0.95;
 const ORDER = Object.values(FIGURES);
 const turn = document.getElementById("turn"), models = new Map();
 const after = (one) => ORDER[(ORDER.indexOf(one) + 1) % ORDER.length];
-let modes, active, figure, skinSuit = false;
+// Clothing mesh names from the Blender build (model/build.py).
+const CLOTHING = ["cup_left", "cup_right", "ties", "bands", "bottoms"];
+let modes, active, figure, nude = false;
 const figureSizes = { front: 1, rear: 1 };
 const sizeControl = document.getElementById("body-size");
 const sizeLabel = document.getElementById("size-label");
 const sizeValue = document.getElementById("size-value");
+
+function applyNude() {
+  if (!active) return;
+  active.traverse((ob) => {
+    if (ob.isMesh && CLOTHING.includes(ob.name)) ob.visible = !nude;
+  });
+  // Fur, bell and other festive ornaments sit on the clothing; hide them when nude.
+  if (ornaments.parent) ornaments.visible = !nude && document.body.classList.contains("filtered") === false;
+}
 
 async function load(next) {
   if (models.has(next)) return models.get(next);
@@ -57,13 +68,14 @@ async function show(next) {
     if (sizeControl) sizeControl.value = String(Math.round(figureSizes[sizeKey] * 100));
     if (sizeValue) sizeValue.textContent = `${sizeControl?.value ?? Math.round(figureSizes[sizeKey] * 100)}%`;
     setBodyScale(figureSizes[sizeKey]);
-    fitCloth(active, figure);
-    if (OUTFIT.festive) {
+    // Cloth sim only when clothing is visible.
+    if (!nude) fitCloth(active, figure);
+    if (OUTFIT.festive && !nude) {
       dress(active, figure);
       if (!ornaments.parent) scene.add(ornaments);
     }
     modes?.enableLooks(active, figure);
-    modes?.setSkinSuit(skinSuit);
+    applyNude();
     document.getElementById("name").textContent = `${figure.name} Boink Simulator`;
     document.title = `Booboink: ${figure.name} Boink Simulator`;
     turn.querySelector("path").setAttribute("d", after(figure).icon);
@@ -86,10 +98,19 @@ sizeControl?.addEventListener("input", () => {
 
 const suit = document.getElementById("suit");
 suit.addEventListener("click", () => {
-  skinSuit = !skinSuit;
-  suit.setAttribute("aria-pressed", String(skinSuit));
-  suit.textContent = skinSuit ? "Bikini" : "Skin-tone suit";
-  modes?.setSkinSuit(skinSuit);
+  nude = !nude;
+  suit.setAttribute("aria-pressed", String(nude));
+  suit.textContent = nude ? "Show bikini" : "Hide bikini";
+  if (nude) {
+    // Drop festive ornaments when going nude.
+    if (ornaments.parent) ornaments.visible = false;
+  } else if (OUTFIT.festive && active && figure) {
+    dress(active, figure);
+    if (!ornaments.parent) scene.add(ornaments);
+    ornaments.visible = true;
+    fitCloth(active, figure);
+  }
+  applyNude();
 });
 
 turn.addEventListener("click", () => {
@@ -101,7 +122,7 @@ const params = new URLSearchParams(location.search);
 show(ORDER.find((entry) => entry.query && params.has(entry.query)) ?? ORDER[0]);
 import("./modes.js").then((module) => {
   modes = module;
-  if (active) { modes.enableLooks(active, figure); modes.setSkinSuit(skinSuit); }
+  if (active) { modes.enableLooks(active, figure); applyNude(); }
 }).catch((error) => console.warn("Extra looks unavailable", error));
 
 onBoink((hard, speed) => {
@@ -123,7 +144,7 @@ renderer.setAnimationLoop((now) => {
   last = now;
   shimmy(now / 1000, active, figure);
   advance(dt);
-  advanceCloth(dt);
+  if (!nude) advanceCloth(dt);
   easeZoom(dt);
   if (ornaments.parent && ornaments.visible) {
     // Both the snow and the bell read posed vertices before the renderer runs.
