@@ -18,7 +18,7 @@ const JIGGLE_SPEED = 0.2, JIGGLE_REST = 0.06, JIGGLE_STILL = 0.2, JIGGLE_GAP = 0
 // The follower never pushes back, so secondary motion cannot count as a hit.
 const TIP_DAMPING = 0.2, TIP_TRAVEL = 0.012, TIP_SWING = 4;
 // rig is the entry of that name of the figure on show (figures.js): its bone names and its springs.
-let rig = null, tipW = 0;
+let rig = null, tipW = 0, bodyScale = 1;
 const link = new THREE.Vector3();
 
 // Input writes drive, the acceleration on both masses, and calls nudge for a drag.
@@ -66,6 +66,11 @@ export function attach(model, figureRig) {
                    w: 2 * Math.PI * rig.hz * (1 + rig.spread * i), zeta: rig.damping * (1 + DAMPING_SPREAD * i) });
   });
   restGap = springs[0].centre.distanceTo(springs[1].centre);
+}
+
+// The current figure's size multiplier, controlled by the size slider.
+export function setBodyScale(value) {
+  bodyScale = THREE.MathUtils.clamp(value, 0.75, 1.5);
 }
 
 // fn() is called once for each jiggle.
@@ -195,7 +200,7 @@ function pose() {
     offset.copy(s.x).multiplyScalar(rig.slide).applyQuaternion(s.toLocal);
     s.bone.position.copy(s.restP).add(offset);
     lean(s.bone, s.x, rig.swing, s.toLocal, s.restQ);
-    s.bone.scale.setScalar(grow).setComponent(s.side, narrow);
+    s.bone.scale.setScalar(grow * bodyScale).setComponent(s.side, narrow * bodyScale);
     s.tip.position.copy(s.tipP).add(offset.copy(s.y).applyQuaternion(s.tipToLocal));
     lean(s.tip, s.y, TIP_SWING, s.tipToLocal, s.tipQ);
   }
